@@ -132,6 +132,8 @@ O operador NOT inverte o resultado.
 !(true || false); // false
 ```
 
+![Operadores booleanos](../img/tabela-verdade.svg)
+
 ## Condicionais
 
 Condicionais determinam quais instruções serão executadas.
@@ -292,6 +294,64 @@ localStorage.setItem("cor", "azul");
 const cor = localStorage.getItem("cor");
 localStorage.removeItem("cor");
 ```
+
+## Ciclo de execução assíncrona
+
+JavaScript executa instruções síncronas imediatamente e encaminha operações assíncronas para o ambiente de execução. O resultado volta por callbacks, Promises ou `async/await`.
+
+```js
+console.log("1");
+
+setTimeout(() => console.log("3"), 100);
+
+console.log("2");
+```
+
+A saída pode ser `1`, `2` e depois `3`: o temporizador não bloqueia o restante do programa.
+
+### Promise
+
+Uma Promise representa uma operação que poderá ser resolvida ou rejeitada.
+
+```js
+const promessa = new Promise((resolve, reject) => {
+  const sucesso = true;
+  sucesso ? resolve("Concluído") : reject("Falhou");
+});
+
+promessa
+  .then(resultado => console.log(resultado))
+  .catch(erro => console.error(erro))
+  .finally(() => console.log("Finalizado"));
+```
+
+- `resolve()` completa a operação;
+- `reject()` informa uma falha;
+- `then()` recebe o resultado;
+- `catch()` trata o erro;
+- `finally()` executa independentemente do resultado.
+
+### Fetch e async/await
+
+`fetch` inicia uma requisição HTTP e retorna uma Promise. `async/await` torna a leitura sequencial mais fácil.
+
+```js
+async function buscarCEP(cep) {
+  try {
+    const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    if (!resposta.ok) throw new Error("CEP não encontrado");
+
+    const dados = await resposta.json();
+    return dados;
+  } catch (erro) {
+    console.error(erro);
+  }
+}
+```
+
+As respostas HTTP precisam ser convertidas para JSON ou texto. `ok` indica sucesso geral da resposta; `status` fornece o código HTTP específico.
+
+![Fluxo assíncrono](../img/javascript-assincrono.svg)
 
 ## Escopo
 

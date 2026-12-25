@@ -260,6 +260,166 @@ Object.preventExtensions(objeto);
 
 Esses recursos permitem enumerar propriedades e controlar se elas podem ser modificadas, removidas ou adicionadas.
 
+## Objetos e Prototypes
+
+O modelo de objetos do JavaScript combina propriedades próprias e uma cadeia de prototypes.
+
+```js
+function Usuario(nome) {
+  this.nome = nome;
+}
+
+Usuario.prototype.apresentar = function () {
+  return `Olá, meu nome é ${this.nome}`;
+};
+
+const usuario = new Usuario("Gabriel");
+usuario.apresentar();
+```
+
+O fluxo de `new Usuario()` é:
+
+1. criar um objeto vazio;
+2. conectar o objeto ao prototype de `Usuario`;
+3. executar a função com `this` apontando para o novo objeto;
+4. retornar o objeto criado.
+
+Métodos compartilhados devem ser definidos no prototype para evitar duplicação em todas as instâncias.
+
+![Relacionamento entre constructor, prototype e instância](../img/objetos-prototype.svg)
+
+## Classes ES6
+
+Classes são uma sintaxe mais declarativa para criar constructors e compartilhar comportamentos pelo prototype.
+
+```js
+class Usuario {
+  constructor(nome) {
+    this.nome = nome;
+  }
+
+  apresentar() {
+    return `Olá, meu nome é ${this.nome}`;
+  }
+}
+
+const usuario = new Usuario("Gabriel");
+```
+
+`constructor` inicializa a instância. Os métodos definidos na classe ficam disponíveis no prototype e são chamados nas instâncias.
+
+![Visão visual de classes ES6](../img/classes-es6.svg)
+
+## JavaScript assíncrono
+
+Operações assíncronas permitem que o restante do programa continue enquanto uma resposta demora a chegar. O repositório aplica esse conceito em Promises, `fetch`, JSON, HTTP, `async/await`, temporizadores e History API.
+
+### Promises
+
+Uma Promise possui três estados principais:
+
+| Estado | Significado |
+|---|---|
+| Pending | operação ainda em andamento |
+| Fulfilled | operação concluída com `resolve` |
+| Rejected | operação encerrada com `reject` |
+
+```js
+const promessa = new Promise((resolve, reject) => {
+  const requisicaoOk = true;
+
+  if (requisicaoOk) {
+    resolve({ nome: "Gabriel" });
+  } else {
+    reject(new Error("Requisição falhou"));
+  }
+});
+
+promessa
+  .then(resultado => console.log(resultado))
+  .catch(erro => console.error(erro));
+```
+
+`Promise.all` aguarda todas as Promises; `Promise.race` resolve ou rejeita com a primeira a terminar.
+
+### Fetch API
+
+`fetch` representa uma requisição HTTP e retorna uma Promise.
+
+```js
+fetch("https://viacep.com.br/ws/01001000/json/")
+  .then(resposta => resposta.json())
+  .then(dados => console.log(dados.bairro));
+```
+
+Antes de tratar os dados, valide a resposta:
+
+- `resposta.ok` indica uma resposta bem-sucedida;
+- `resposta.status` contém o código HTTP;
+- `resposta.json()` converte o corpo em objeto JavaScript;
+- `resposta.text()` converte o corpo em texto;
+- `catch` captura falhas de rede ou erros lançados manualmente.
+
+### async e await
+
+`async` transforma uma função em função assíncrona. `await` pausa somente a continuação daquela função até a Promise ser concluída.
+
+```js
+async function buscarCep(cep) {
+  try {
+    const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    const dados = await resposta.json();
+    return dados;
+  } catch (erro) {
+    console.error("Falha ao buscar o CEP:", erro);
+  }
+}
+```
+
+Este formato preserva a leitura sequencial sem transformar a execução completa em bloqueio.
+
+### JSON
+
+JSON é um formato textual usado para transportar dados. `JSON.parse` converte texto em objeto; `JSON.stringify` converte objeto em texto.
+
+```js
+const texto = '{"nome":"Gabriel","idade":34}';
+const objeto = JSON.parse(texto);
+const novoTexto = JSON.stringify(objeto);
+```
+
+### API, HTTP e Headers
+
+Uma requisição pode definir método, cabeçalhos e corpo.
+
+```js
+fetch("https://jsonplaceholder.typicode.com/posts", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({ titulo: "JavaScript" })
+});
+```
+
+Os métodos mais comuns são `GET`, `POST`, `PUT`, `PATCH` e `DELETE`. Conteúdo enviado com JSON deve indicar `Content-Type: application/json`.
+
+### History API
+
+A History API permite navegar e alterar a URL sem recarregar a página.
+
+```js
+window.history.pushState({ pagina: "sobre" }, "", "/sobre");
+
+window.addEventListener("popstate", evento => {
+  console.log(evento.state);
+});
+```
+
+`pushState` adiciona uma entrada ao histórico. `popstate` é acionado quando o usuário volta ou avança no navegador.
+
+![Fluxo assíncrono](../img/javascript-assincrono.svg)
+
 ## Dataset
 
 O módulo `Efeitos no DOM` possui a aula inicial de `Dataset`. O atributo `data-*` permite armazenar dados extras diretamente em elementos HTML.
@@ -276,6 +436,8 @@ console.log(botao.dataset.acao); // "abrir"
 `dataset` transforma `data-nome-exemplo` em `elemento.dataset.nomeExemplo`.
 
 ## Efeitos no DOM
+
+![Organização dos efeitos no DOM](../img/efeitos-dom.svg)
 
 O módulo `Efeitos no DOM` reúne componentes e APIs utilizados para criar comportamentos dinâmicos:
 
