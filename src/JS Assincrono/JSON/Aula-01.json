@@ -1,0 +1,18 @@
+[
+    {
+        "id": 1,
+        "nome": "Gabriel",
+        "email": "gabrielsales@gmail.com",
+        "faculdade": true,
+        "pertences": [
+            "lapis",
+            "caneta",
+            "caderno"
+        ],
+        "endereco": {
+            "cidade": "Rio de Janeiro",
+            "pais": "Brasil"
+        },
+        "casado": null
+    }
+]
